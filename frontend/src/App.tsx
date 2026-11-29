@@ -6,6 +6,7 @@ import Admin from "./pages/Admin";
 import { Login, Register } from "./pages/Auth";
 import Cart from "./pages/Cart";
 import Home from "./pages/Home";
+import OrderDetail from "./pages/OrderDetail";
 import Orders from "./pages/Orders";
 import ProductDetail from "./pages/ProductDetail";
 import Products from "./pages/Products";
@@ -58,6 +59,7 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/cart" element={<Guard><Cart /></Guard>} />
           <Route path="/orders" element={<Guard><Orders /></Guard>} />
+          <Route path="/orders/:id" element={<Guard><OrderDetail /></Guard>} />
           <Route path="/admin" element={<Guard admin><Admin /></Guard>} />
           <Route path="*" element={<p>Không tìm thấy trang.</p>} />
         </Routes>

@@ -57,7 +57,7 @@ export default function Orders() {
               <div className="row">
                 {preview.map((p) => <MiniThumb key={p.product_id} p={p} />)}
                 {o.item_count > preview.length && <small className="muted">+{o.item_count - preview.length}</small>}
-                <span>#{o.id.slice(0, 8)} · {dateTime(o.created_at)} · {o.item_count} sản phẩm</span>
+                <span><Link to={`/orders/${o.id}`} onClick={(e) => e.stopPropagation()} style={{ color: "#2563eb", fontWeight: 600 }}>#{o.id.slice(0, 8)}</Link> · {dateTime(o.created_at)} · {o.item_count} sản phẩm</span>
               </div>
               <span><span className={`tag ${o.status}`}>{STATUS[o.status]}</span> <b>{money(o.total_amount)}</b></span>
             </div>

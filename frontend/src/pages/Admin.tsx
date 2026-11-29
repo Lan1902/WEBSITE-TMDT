@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api, Category, dateTime, errMsg, money, Order, Page, Product, STATUS, User } from "../api";
 import { Msg, Pagination, State, useLoad } from "../components";
 
@@ -155,6 +156,8 @@ function ProductsTab() {
   );
 }
 
+const thumbStyle = { width: 40, height: 40, objectFit: "cover" as const, borderRadius: 6, border: "1px solid #e5e7eb" };
+
 const NEXT: Record<string, string[]> = { pending: ["confirmed", "cancelled"], confirmed: ["shipping", "cancelled"], shipping: ["delivered"], delivered: [], cancelled: [] };
 
 function OrdersTab() {
@@ -183,12 +186,25 @@ function OrdersTab() {
       <State loading={list.loading} error={list.error} />
       <div className="scroll">
         <table className="tbl">
-          <thead><tr><th>Mã</th><th>Khách hàng</th><th>Giao đến</th><th>Tổng</th><th>Ngày</th><th>Trạng thái</th></tr></thead>
+          <thead><tr><th>Mã</th><th>Khách hàng</th><th>Sản phẩm đặt</th><th>Giao đến</th><th>Tổng</th><th>Ngày</th><th>Trạng thái</th></tr></thead>
           <tbody>
             {list.data?.items.map((o) => (
               <tr key={o.id}>
-                <td>#{o.id.slice(0, 8)}</td>
+                <td><Link to={`/orders/${o.id}`} style={{ color: "#2563eb", fontWeight: 600 }}>#{o.id.slice(0, 8)}</Link></td>
                 <td>{o.user_name}<br /><small className="muted">{o.user_email}</small></td>
+                <td>
+                  <div className="row" style={{ gap: 6 }}>
+                    {(o.preview ?? []).map((p) => (
+                      <Link key={p.product_id} to={`/products/${p.product_id}`} title={`${p.name}${p.quantity ? ` × ${p.quantity}` : ""}`}>
+                        {p.image_url
+                          ? <img src={p.image_url} alt={p.name} style={thumbStyle} loading="lazy" />
+                          : <span style={{ ...thumbStyle, display: "inline-flex", alignItems: "center", justifyContent: "center", background: "#e0e7ff", color: "#2563eb", fontWeight: 700 }}>{p.name.charAt(0).toUpperCase()}</span>}
+                      </Link>
+                    ))}
+                    {o.item_count > (o.preview?.length ?? 0) && <small className="muted">+{o.item_count - (o.preview?.length ?? 0)}</small>}
+                  </div>
+                  <small className="muted">{o.item_count} mặt hàng</small>
+                </td>
                 <td>{o.shipping_name} · {o.shipping_phone}<br /><small className="muted">{o.shipping_address}</small></td>
                 <td>{money(o.total_amount)}</td>
                 <td>{dateTime(o.created_at)}</td>

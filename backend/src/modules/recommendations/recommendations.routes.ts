@@ -22,7 +22,6 @@ const SELECT_COLS = `p.id, p.name, p.price::float AS price, p.image_url, p.categ
  *     Bước 1 (lịch sử xem): tìm danh mục mà người dùng xem nhiều nhất trong 10 sản phẩm xem gần nhất.
  *     Bước 2 (danh mục + mức độ phổ biến): hiện trước các sản phẩm thuộc danh mục đó, sau đó đến các
  *             sản phẩm còn lại; trong mỗi nhóm xếp theo số lượng đã bán (bán chạy) từ cao xuống thấp.
- *             Bỏ qua các sản phẩm người dùng vừa xem.
  *   Chưa đăng nhập hoặc chưa có lịch sử xem: hiện các sản phẩm bán chạy nhất.
  *   Ở trang chi tiết sản phẩm (?productId=): hiện sản phẩm cùng danh mục, bán chạy nhất.
  *
@@ -68,11 +67,9 @@ router.get(
           `SELECT ${SELECT_COLS}
            FROM products p JOIN categories c ON c.id = p.category_id
            WHERE p.is_active AND p.stock > 0
-             AND p.id NOT IN (SELECT product_id FROM product_views
-                              WHERE user_id = $1 ORDER BY viewed_at DESC LIMIT 10)
-           ORDER BY (p.category_id = $2) DESC, p.sold_count DESC, p.created_at DESC
-           LIMIT $3`,
-          [req.user.id, fav[0].category_id, limit]
+           ORDER BY (p.category_id = $1) DESC, p.sold_count DESC, p.created_at DESC
+           LIMIT $2`,
+          [fav[0].category_id, limit]
         );
         return res.json({ type: "personalized", items });
       }
