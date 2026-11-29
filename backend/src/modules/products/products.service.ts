@@ -35,6 +35,7 @@ export async function list(q: ListQuery, isAdmin: boolean) {
     price_asc: "p.price ASC",
     price_desc: "p.price DESC",
     popular: "(p.sold_count * 2 + p.view_count * 0.2) DESC, p.created_at DESC",
+    bestseller: "p.sold_count DESC, p.created_at DESC",
   }[q.sort];
 
   const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";

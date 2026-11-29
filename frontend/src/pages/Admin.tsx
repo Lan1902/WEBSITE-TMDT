@@ -123,7 +123,7 @@ function ProductsTab() {
           <option value="newest">Mới nhất</option>
           <option value="price_asc">Giá tăng dần</option>
           <option value="price_desc">Giá giảm dần</option>
-          <option value="popular">Bán chạy, nhiều lượt xem</option>
+          <option value="bestseller">Bán chạy</option>
         </select>
         {filtered && <button onClick={resetFilters}>Xóa bộ lọc</button>}
       </div>
@@ -133,11 +133,12 @@ function ProductsTab() {
       {list.data && !list.data.items.length && <p className="muted">Không có sản phẩm phù hợp.</p>}
       <div className="scroll">
         <table className="tbl">
-          <thead><tr><th>Tên</th><th>Danh mục</th><th>Giá</th><th>Kho</th><th>Trạng thái</th><th /></tr></thead>
+          <thead><tr><th>Tên</th><th>Danh mục</th><th>Giá</th><th>Kho</th><th>Đã bán</th><th>Trạng thái</th><th /></tr></thead>
           <tbody>
             {list.data?.items.map((p) => (
               <tr key={p.id}>
                 <td>{p.name}</td><td>{p.category_name}</td><td>{money(p.price)}</td><td>{p.stock}</td>
+                <td>{p.sold_count}</td>
                 <td>{p.is_active ? "Đang bán" : "Đã ẩn"}</td>
                 <td style={{ whiteSpace: "nowrap" }}>
                   <button className="link" onClick={() => { setEdit(p); window.scrollTo(0, 0); }}>Sửa</button>

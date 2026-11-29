@@ -12,7 +12,7 @@ export const listQuerySchema = z.object({
   categoryId: z.coerce.number().int().positive().optional(),
   minPrice: z.coerce.number().min(0).optional(),
   maxPrice: z.coerce.number().min(0).optional(),
-  sort: z.enum(["newest", "price_asc", "price_desc", "popular"]).default("newest"),
+  sort: z.enum(["newest", "price_asc", "price_desc", "popular", "bestseller"]).default("newest"),
   inStock: boolFlag,
   includeInactive: boolFlag, // chỉ có tác dụng với admin
   status: z.enum(["active", "hidden", "all"]).optional(), // chỉ có tác dụng với admin
