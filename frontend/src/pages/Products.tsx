@@ -34,7 +34,7 @@ export default function Products() {
         <input name="maxPrice" type="number" min="0" placeholder="Giá đến" defaultValue={sp.get("maxPrice") ?? ""} />
         <select name="sort" defaultValue={sp.get("sort") ?? "newest"}>
           <option value="newest">Mới nhất</option>
-          <option value="popular">Phổ biến</option>
+          <option value="bestseller">Bán chạy</option>
           <option value="price_asc">Giá tăng dần</option>
           <option value="price_desc">Giá giảm dần</option>
         </select>

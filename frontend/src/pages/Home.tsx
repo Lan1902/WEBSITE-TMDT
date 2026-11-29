@@ -17,7 +17,7 @@ export default function Home() {
         ))}
       </div>
 
-      <h2>{rec.data?.type === "personalized" ? "Gợi ý dành cho bạn" : "Sản phẩm phổ biến"}</h2>
+      <h2>{rec.data?.type === "personalized" ? "Gợi ý dành cho bạn" : "Sản phẩm bán chạy"}</h2>
       <State loading={rec.loading} error={rec.error} />
       <div className="grid">{rec.data?.items.map((p) => <ProductCard key={p.id} p={p} />)}</div>
 
