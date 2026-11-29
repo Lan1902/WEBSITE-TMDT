@@ -15,6 +15,7 @@ export const listQuerySchema = z.object({
   sort: z.enum(["newest", "price_asc", "price_desc", "popular"]).default("newest"),
   inStock: boolFlag,
   includeInactive: boolFlag, // chỉ có tác dụng với admin
+  status: z.enum(["active", "hidden", "all"]).optional(), // chỉ có tác dụng với admin
 });
 export type ListQuery = z.infer<typeof listQuerySchema>;
 

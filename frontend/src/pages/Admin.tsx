@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { api, Category, dateTime, errMsg, money, Order, Page, Product, STATUS, User } from "../api";
 import { Msg, Pagination, State, useLoad } from "../components";
 
@@ -25,8 +25,25 @@ function ProductsTab() {
   const [page, setPage] = useState(1);
   const [edit, setEdit] = useState<Product | "new" | null>(null);
   const [msg, setMsg] = useState({ error: "", ok: "" });
+  // Tìm kiếm và bộ lọc
+  const [q, setQ] = useState("");
+  const [dq, setDq] = useState(""); // từ khóa đã chờ gõ xong
+  const [cat, setCat] = useState("");
+  const [status, setStatus] = useState("all");
+  const [sort, setSort] = useState("newest");
+  useEffect(() => {
+    const t = setTimeout(() => { setDq(q.trim()); setPage(1); }, 350);
+    return () => clearTimeout(t);
+  }, [q]);
+
+  const qs = new URLSearchParams({ status, sort, limit: "10", page: String(page) });
+  if (dq) qs.set("q", dq);
+  if (cat) qs.set("categoryId", cat);
+
   const cats = useLoad(() => api<Category[]>("/categories"), []);
-  const list = useLoad(() => api<Page<Product>>(`/products?includeInactive=true&sort=newest&limit=10&page=${page}`), [page]);
+  const list = useLoad(() => api<Page<Product>>(`/products?${qs.toString()}`), [qs.toString()]);
+  const filtered = !!(dq || cat || status !== "all" || sort !== "newest");
+  const resetFilters = () => { setQ(""); setDq(""); setCat(""); setStatus("all"); setSort("newest"); setPage(1); };
 
   const save = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -59,6 +76,19 @@ function ProductsTab() {
     }
   };
 
+  // Xóa hẳn: chỉ được với sản phẩm chưa có trong đơn hàng nào (API kiểm tra)
+  const del = async (p: Product) => {
+    if (!confirm(`Xóa vĩnh viễn sản phẩm “${p.name}”?\nThao tác này không hoàn tác được. Sản phẩm đã có trong đơn hàng sẽ không xóa được, hãy dùng Ẩn.`)) return;
+    try {
+      await api(`/products/${p.id}`, { method: "DELETE" });
+      setMsg({ error: "", ok: "Đã xóa sản phẩm" });
+      if (list.data && list.data.items.length === 1 && page > 1) setPage(page - 1);
+      else list.reload();
+    } catch (er) {
+      setMsg({ error: errMsg(er), ok: "" });
+    }
+  };
+
   const cur = edit && edit !== "new" ? edit : undefined;
   return (
     <>
@@ -77,7 +107,30 @@ function ProductsTab() {
           <div className="row"><button className="primary">Lưu</button><button type="button" onClick={() => setEdit(null)}>Hủy</button></div>
         </form>
       )}
+
+      <div className="filters" style={{ marginTop: 14 }}>
+        <input placeholder="Tìm theo tên sản phẩm..." value={q} onChange={(e) => setQ(e.target.value)} style={{ minWidth: 240 }} />
+        <select value={cat} onChange={(e) => { setCat(e.target.value); setPage(1); }}>
+          <option value="">Tất cả danh mục</option>
+          {cats.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </select>
+        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+          <option value="all">Tất cả trạng thái</option>
+          <option value="active">Đang bán</option>
+          <option value="hidden">Đã ẩn</option>
+        </select>
+        <select value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }}>
+          <option value="newest">Mới nhất</option>
+          <option value="price_asc">Giá tăng dần</option>
+          <option value="price_desc">Giá giảm dần</option>
+          <option value="popular">Bán chạy, nhiều lượt xem</option>
+        </select>
+        {filtered && <button onClick={resetFilters}>Xóa bộ lọc</button>}
+      </div>
+      {list.data && <p className="muted" style={{ margin: "4px 0" }}>{list.data.total} sản phẩm{filtered ? " phù hợp" : ""}</p>}
+
       <State loading={list.loading} error={list.error} />
+      {list.data && !list.data.items.length && <p className="muted">Không có sản phẩm phù hợp.</p>}
       <div className="scroll">
         <table className="tbl">
           <thead><tr><th>Tên</th><th>Danh mục</th><th>Giá</th><th>Kho</th><th>Trạng thái</th><th /></tr></thead>
@@ -86,7 +139,11 @@ function ProductsTab() {
               <tr key={p.id}>
                 <td>{p.name}</td><td>{p.category_name}</td><td>{money(p.price)}</td><td>{p.stock}</td>
                 <td>{p.is_active ? "Đang bán" : "Đã ẩn"}</td>
-                <td><button className="link" onClick={() => { setEdit(p); window.scrollTo(0, 0); }}>Sửa</button> <button className="link" onClick={() => toggle(p)}>{p.is_active ? "Ẩn" : "Hiện"}</button></td>
+                <td style={{ whiteSpace: "nowrap" }}>
+                  <button className="link" onClick={() => { setEdit(p); window.scrollTo(0, 0); }}>Sửa</button>
+                  <button className="link" onClick={() => toggle(p)}>{p.is_active ? "Ẩn" : "Hiện"}</button>
+                  <button className="link" style={{ color: "#dc2626", marginLeft: 14 }} onClick={() => del(p)}>Xóa</button>
+                </td>
               </tr>
             ))}
           </tbody>

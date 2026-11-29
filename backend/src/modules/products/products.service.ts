@@ -20,7 +20,10 @@ export async function list(q: ListQuery, isAdmin: boolean) {
     where.push(sql.replace("?", `$${params.length}`));
   };
 
-  if (!(isAdmin && q.includeInactive)) where.push("p.is_active = TRUE");
+  // Khách chỉ thấy sản phẩm đang bán; admin chọn được: đang bán, đã ẩn hoặc tất cả
+  const status = isAdmin ? q.status ?? (q.includeInactive ? "all" : "active") : "active";
+  if (status === "active") where.push("p.is_active = TRUE");
+  else if (status === "hidden") where.push("p.is_active = FALSE");
   if (q.q) add("p.name ILIKE ?", `%${q.q.replace(/[\\%_]/g, "\\$&")}%`);
   if (q.categoryId) add("p.category_id = ?", q.categoryId);
   if (q.minPrice !== undefined) add("p.price >= ?", q.minPrice);
@@ -112,8 +115,19 @@ export async function update(id: string, input: ProductUpdate) {
   return findOne(id, true);
 }
 
-// Xóa mềm để không làm hỏng lịch sử đơn hàng
+const IN_ORDER_MSG = "Sản phẩm đã có trong đơn hàng nên không thể xóa, hãy dùng Ẩn thay thế";
+
+// Xóa hẳn sản phẩm chưa từng được đặt hàng. Giỏ hàng, đánh giá, lịch sử xem tự xóa theo (ON DELETE CASCADE).
+// Sản phẩm đã có trong đơn thì từ chối để không mất lịch sử đơn hàng.
 export async function remove(id: string) {
-  const rows = await query("UPDATE products SET is_active = FALSE WHERE id = $1 RETURNING id", [id]);
-  if (!rows[0]) throw new HttpError(404, "Không tìm thấy sản phẩm");
+  const used = await query("SELECT 1 FROM order_items WHERE product_id = $1 LIMIT 1", [id]);
+  if (used.length) throw new HttpError(409, IN_ORDER_MSG);
+  try {
+    const rows = await query("DELETE FROM products WHERE id = $1 RETURNING id", [id]);
+    if (!rows[0]) throw new HttpError(404, "Không tìm thấy sản phẩm");
+  } catch (e) {
+    // Có người vừa đặt hàng ngay sau bước kiểm tra: khóa ngoại RESTRICT chặn xóa
+    if ((e as { code?: string })?.code === "23503") throw new HttpError(409, IN_ORDER_MSG);
+    throw e;
+  }
 }
