@@ -16,7 +16,25 @@ export const app = express();
 
 app.set("trust proxy", 1); // chạy sau proxy của Render
 app.use(helmet());
-app.use(cors({ origin: env.CORS_ORIGIN.split(",").map((s) => s.trim()) }));
+
+const allowedOrigins = env.CORS_ORIGIN.split(",").map((s) => s.trim());
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        /^https:\/\/tmdt-.*-duong-buu-lan\.vercel\.app$/.test(origin)
+      ) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
+  })
+);
+
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
