@@ -38,4 +38,4 @@ Hệ thống được thiết kế theo mô hình kiến trúc 3 tầng (3-tier)
 WEBSITE-TMDT/
 ├── backend/         # Mã nguồn REST API (Node.js + Express + TypeScript)
 ├── frontend/        # Mã nguồn giao diện người dùng (React + TypeScript + Vite)
-└── README.md        # Tài liệu hướng dẫn triển khai
+
