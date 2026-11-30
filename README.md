@@ -20,7 +20,7 @@
   * Email: `admin@example.com`
   * Mật khẩu: `Admin@12345`
 * **Tài khoản Khách hàng mẫu:**
-  * Email: `test@example.com` (hoặc đăng ký tài khoản mới trực tiếp trên web)
+  * Email: `test@example.com` 
   * Mật khẩu: `Admin@12345`
 
 ---
