@@ -11,7 +11,7 @@
 ## 1. Liên kết Demo & Tài khoản kiểm thử
 
 * **Website Demo (Frontend):** https://tmdt-ecommerce.vercel.app
-* **REST API (Backend):** https://tmdt-api-qq9b.onrender.com (Ví dụ kiểm tra kết nối: https://tmdt-api-qq9b.onrender.com/api/categories)
+* **REST API (Backend):** https://tmdt-api-qq9b.onrender.com
 * **Video Demo chức năng:** https://youtu.be/_0WQYNvlrOM
 
 
@@ -19,7 +19,7 @@
 * **Tài khoản Quản trị viên (Admin):**
   * Email: `admin@example.com`
   * Mật khẩu: `Admin@12345`
-* **Tài khoản Khách hàng mẫu (Đã có đơn hàng hoàn tất để test đánh giá & gợi ý):**
+* **Tài khoản Khách hàng mẫu:**
   * Email: `test@example.com` (hoặc đăng ký tài khoản mới trực tiếp trên web)
   * Mật khẩu: `Admin@12345`
 
@@ -38,3 +38,4 @@ Hệ thống được thiết kế theo mô hình kiến trúc 3 tầng (3-tier)
 WEBSITE-TMDT/
 ├── backend/         # Mã nguồn REST API (Node.js + Express + TypeScript)
 ├── frontend/        # Mã nguồn giao diện người dùng (React + TypeScript + Vite)
+└── README.md        # Tài liệu hướng dẫn triển khai
